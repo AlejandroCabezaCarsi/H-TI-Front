@@ -233,6 +233,13 @@ h3 {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
+  align-items: start;
+}
+
+.option-row > .button {
+  min-height: 48px;
+  align-self: start;
+  margin-top: calc(0.9rem + 7px);
 }
 
 .actions {
@@ -445,6 +452,10 @@ h3 {
   .share-box,
   .option-row {
     grid-template-columns: 1fr;
+  }
+
+  .option-row > .button {
+    margin-top: 0;
   }
 
   .button {
