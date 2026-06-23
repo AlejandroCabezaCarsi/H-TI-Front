@@ -1,73 +1,95 @@
-# React + TypeScript + Vite
+# Hubblr Polls Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript frontend for the live poll technical interview challenge.
 
-Currently, two official plugins are available:
+The backend lives in the Laravel API project and exposes:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `POST /api/polls`
+- `GET /api/polls/{poll}`
+- `POST /api/polls/{poll}/votes`
+- `GET /api/polls/{poll}/results`
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19
+- TypeScript
+- Vite
+- Motion for UI animations
+- pnpm for package management
 
-## Expanding the ESLint configuration
+## Local Setup
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Install dependencies:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Create a local env file:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+cp .env.example .env
 ```
+
+Configure the backend URL:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+Start the Laravel backend first:
+
+```bash
+php artisan serve
+```
+
+Then start the frontend:
+
+```bash
+pnpm run dev
+```
+
+The frontend usually runs at:
+
+```text
+http://localhost:5173
+```
+
+## Available Scripts
+
+```bash
+pnpm run dev
+pnpm run build
+pnpm run lint
+pnpm run preview
+```
+
+## App Flow
+
+1. Create a poll with one question and 2-5 options.
+2. Copy or open the generated voting link.
+3. Vote on `/poll/{poll}`.
+4. View live-updating results on `/poll/{poll}/results`.
+
+There is intentionally no "all polls" page yet. The backend is designed around shareable poll links, so a poll is discoverable when someone has the ID/link.
+
+## Frontend Structure
+
+```text
+src/
+|-- api/                 # Backend API client
+|-- components/
+|   |-- layout/          # App shell
+|   `-- ui/              # Reusable UI components
+|-- types/               # Poll API types
+|-- utils/               # Shared helpers
+|-- views/               # Create, vote and results screens
+|-- App.tsx              # Small path-based router
+`-- App.css              # App styling
+```
+
+## Notes
+
+The UI uses short polling for live results. This keeps the frontend simple for
+the MVP; Server-Sent Events or WebSockets would be natural next steps if the
+interview discussion moves toward real-time scaling.
