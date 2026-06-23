@@ -1,121 +1,58 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useCallback, useEffect, useState } from 'react'
+import { AppShell } from './components/layout/AppShell'
+import { CreatePollView } from './views/CreatePollView'
+import { ResultsView } from './views/ResultsView'
+import { VoteView } from './views/VoteView'
 import './App.css'
 
+type Route =
+  | { name: 'create' }
+  | { name: 'vote'; pollId: string }
+  | { name: 'results'; pollId: string }
+
+function parseRoute(pathname: string): Route {
+  const resultsMatch = pathname.match(/^\/poll\/([^/]+)\/results\/?$/)
+
+  if (resultsMatch?.[1]) {
+    return { name: 'results', pollId: decodeURIComponent(resultsMatch[1]) }
+  }
+
+  const voteMatch = pathname.match(/^\/poll\/([^/]+)\/?$/)
+
+  if (voteMatch?.[1]) {
+    return { name: 'vote', pollId: decodeURIComponent(voteMatch[1]) }
+  }
+
+  return { name: 'create' }
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.pathname))
+
+  const navigate = useCallback((path: string) => {
+    window.history.pushState({}, '', path)
+    setRoute(parseRoute(path))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
+  useEffect(() => {
+    const handlePopState = () => setRoute(parseRoute(window.location.pathname))
+
+    window.addEventListener('popstate', handlePopState)
+
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+    <AppShell onCreatePoll={() => navigate('/')}>
+      {route.name === 'create' ? <CreatePollView onNavigate={navigate} /> : null}
+      {route.name === 'vote' ? (
+        <VoteView pollId={route.pollId} onNavigate={navigate} />
+      ) : null}
+      {route.name === 'results' ? (
+        <ResultsView pollId={route.pollId} onNavigate={navigate} />
+      ) : null}
+    </AppShell>
   )
 }
 
